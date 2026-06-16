@@ -1,0 +1,30 @@
+[project]
+name = "application-tracker"
+version = "1.0.0"
+description = "Desktop app to track Master's and job applications"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Your Name", email = "you@example.com" }]
+dependencies = [
+    "PyQt6",
+    "bcrypt",
+    "cryptography",
+    "PyMuPDF",
+    "reportlab",
+    "openpyxl",
+    "matplotlib",
+]
+
+[project.scripts]
+application-tracker = "app_tracker.main:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
