@@ -6,12 +6,28 @@ This is the ONLY place that opens a raw connection.
 import sqlite3
 from app_tracker.config import DB_PATH
 
+# A module-level override used by tests. None = use the real DB_PATH.
+_db_path_override = None
+
+
+
+def set_db_path(path) -> None:
+    """Point the app at a different database file (used in tests)."""
+    global _db_path_override
+    _db_path_override = path
+
+
+
+def _current_path():
+    return _db_path_override or DB_PATH
+
+
+
 
 def get_connection() -> sqlite3.Connection:
-    """Open a connection to the SQLite database file."""
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row           # access columns by name: row["username"]
-    conn.execute("PRAGMA foreign_keys = ON;")  # SQLite disables FK enforcement by default!
+    conn = sqlite3.connect(_current_path())
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
     return conn
 
 
@@ -82,9 +98,6 @@ CREATE INDEX IF NOT EXISTS idx_job_status        ON job_applications(status);
 CREATE INDEX IF NOT EXISTS idx_doc_owner         ON documents(owner_type, owner_id);
 """
 
-
 def init_db() -> None:
-    """Create all tables and indexes if they don't exist yet."""
     with get_connection() as conn:
         conn.executescript(SCHEMA)
-    print(f"Database ready at: {DB_PATH}")
