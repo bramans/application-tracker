@@ -66,12 +66,12 @@ class MainShell(QWidget):
         job_vm = JobViewModel(self.session)
         self.masters_view = MasterListView(master_vm)
         self.jobs_view = JobListView(job_vm)
-        self.dashboard_placeholder = QLabel("Dashboard coming in Phase 6 (charts).")
-        self.dashboard_placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        from app_tracker.presentation.views.dashboard_view import DashboardView
+        self.dashboard_view = DashboardView(self.session)
 
         self.content.addWidget(self.masters_view)        # index 0
         self.content.addWidget(self.jobs_view)           # index 1
-        self.content.addWidget(self.dashboard_placeholder)  # index 2
+        self.content.addWidget(self.dashboard_view)  # index 2
 
         root.addWidget(sidebar_widget)
         root.addWidget(self.content, stretch=1)
@@ -86,7 +86,8 @@ class MainShell(QWidget):
         self._select(0, self.btn_masters)   # start on Master's
 
     def _select(self, index: int, clicked_btn: QPushButton) -> None:
-        """Show the chosen screen and keep only its sidebar button checked."""
         self.content.setCurrentIndex(index)
         for b in (self.btn_masters, self.btn_jobs, self.btn_dashboard):
             b.setChecked(b is clicked_btn)
+        if index == 2:                       # dashboard tab
+            self.dashboard_view.refresh()    # always show fresh numbers

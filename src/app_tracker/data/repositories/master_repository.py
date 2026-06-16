@@ -92,6 +92,30 @@ class MasterRepository:
                 "DELETE FROM master_applications WHERE id = ?", (app_id,)
             )
 
+    def count_by_status(self, user_id: int) -> dict[str, int]:
+        """Return {status: count} for a user's master applications."""
+        with get_connection() as conn:
+            rows = conn.execute(
+                """SELECT status, COUNT(*) AS c
+                   FROM master_applications
+                   WHERE user_id = ? GROUP BY status""",
+                (user_id,),
+            ).fetchall()
+        return {row["status"]: row["c"] for row in rows}
+
+    def count_by_month(self, user_id: int) -> dict[str, int]:
+        """Return {YYYY-MM: count} based on submission_date (for trends)."""
+        with get_connection() as conn:
+            rows = conn.execute(
+                """SELECT substr(submission_date, 1, 7) AS ym, COUNT(*) AS c
+                   FROM master_applications
+                   WHERE user_id = ? AND submission_date IS NOT NULL
+                   GROUP BY ym ORDER BY ym""",
+                (user_id,),
+            ).fetchall()
+        return {row["ym"]: row["c"] for row in rows}
+
+
     @staticmethod
     def _to_entity(row) -> MasterApplication:
         return MasterApplication(

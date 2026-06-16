@@ -79,6 +79,18 @@ class JobRepository:
                 "DELETE FROM job_applications WHERE id = ?", (job_id,)
             )
 
+    def count_by_status(self, user_id: int) -> dict[str, int]:
+        """Return {status: count} for a user's job applications."""
+        with get_connection() as conn:
+            rows = conn.execute(
+                """SELECT status, COUNT(*) AS c
+                   FROM job_applications
+                   WHERE user_id = ? GROUP BY status""",
+                (user_id,),
+            ).fetchall()
+        return {row["status"]: row["c"] for row in rows}
+
+
     @staticmethod
     def _to_entity(row) -> JobApplication:
         return JobApplication(
