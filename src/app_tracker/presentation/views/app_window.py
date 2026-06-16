@@ -49,23 +49,21 @@ class AppWindow(QMainWindow):
         self.stack.setCurrentWidget(self.login_view)
 
     def _show_main(self, user) -> None:
-        from app_tracker.presentation.viewmodels.master_viewmodel import MasterViewModel
-        from app_tracker.presentation.views.master_list_view import MasterListView
-
-        master_vm = MasterViewModel(self.session)
-        self.main_content = MasterListView(master_vm)
+        from app_tracker.presentation.views.main_shell import MainShell
+        self.main_content = MainShell(self.session)
+        self.main_content.logout_requested.connect(self._logout)
         self.stack.addWidget(self.main_content)
         self.stack.setCurrentWidget(self.main_content)
-        self.resize(900, 600)   # bigger window for the table
-
+        self.resize(960, 620)
 
     def _logout(self) -> None:
         self.session.logout()
         self.stack.removeWidget(self.main_content)
-        self.login_view.username_input.clear()
-        self.login_view.password_input.clear()
-        self.login_view.error_label.clear()
+        self.main_content.deleteLater()      # free the old shell
+        self.login_view.reset()
+        self.resize(420, 480)
         self.stack.setCurrentWidget(self.login_view)
+
 
     def _go_to_register(self) -> None:
         self.register_view.reset()

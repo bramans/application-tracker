@@ -36,6 +36,30 @@ class JobRepository:
                 (user_id,),
             ).fetchall()
         return [self._to_entity(r) for r in rows]
+    
+
+
+    def search(self, user_id: int, *, company: str | None = None,
+               job_title: str | None = None, status: str | None = None) -> list:
+        """Filter a user's job applications. Optional partial-match filters."""
+        query = "SELECT * FROM job_applications WHERE user_id = ?"
+        params: list = [user_id]
+
+        if company:
+            query += " AND company_name LIKE ?"
+            params.append(f"%{company}%")
+        if job_title:
+            query += " AND job_title LIKE ?"
+            params.append(f"%{job_title}%")
+        if status:
+            query += " AND status = ?"
+            params.append(status)
+
+        query += " ORDER BY created_at DESC"
+        with get_connection() as conn:
+            rows = conn.execute(query, params).fetchall()
+        return [self._to_entity(r) for r in rows]
+
 
     def update(self, job: JobApplication) -> None:
         with get_connection() as conn:
