@@ -55,6 +55,15 @@ class AppWindow(QMainWindow):
         self.stack.addWidget(self.main_content)
         self.stack.setCurrentWidget(self.main_content)
         self.resize(960, 620)
+        self._show_reminders(user)        # <-- new
+
+    def _show_reminders(self, user) -> None:
+        from app_tracker.services.reminder_service import ReminderService
+        from app_tracker.presentation.views.reminder_dialog import ReminderDialog
+        reminders = ReminderService().upcoming(user.id, days_ahead=7)
+        if reminders:                     # only pop up if there's something
+            ReminderDialog(self, reminders).exec()
+
 
     def _logout(self) -> None:
         self.session.logout()

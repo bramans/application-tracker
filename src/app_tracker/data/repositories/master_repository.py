@@ -114,6 +114,23 @@ class MasterRepository:
                 (user_id,),
             ).fetchall()
         return {row["ym"]: row["c"] for row in rows}
+    
+
+    def upcoming_deadlines(self, user_id: int, today: str, until: str) -> list:
+        """Masters whose deadline is between today and `until` (inclusive),
+        excluding ones already finished (Accepted/Rejected)."""
+        with get_connection() as conn:
+            rows = conn.execute(
+                """SELECT * FROM master_applications
+                   WHERE user_id = ?
+                     AND deadline IS NOT NULL
+                     AND deadline BETWEEN ? AND ?
+                     AND status NOT IN ('Accepted', 'Rejected')
+                   ORDER BY deadline ASC""",
+                (user_id, today, until),
+            ).fetchall()
+        return [self._to_entity(r) for r in rows]
+
 
 
     @staticmethod

@@ -89,6 +89,22 @@ class JobRepository:
                 (user_id,),
             ).fetchall()
         return {row["status"]: row["c"] for row in rows}
+    
+    
+    def upcoming_followups(self, user_id: int, today: str, until: str) -> list:
+        """Jobs whose follow-up date is between today and `until`,
+        excluding finished ones (Offer/Rejected)."""
+        with get_connection() as conn:
+            rows = conn.execute(
+                """SELECT * FROM job_applications
+                   WHERE user_id = ?
+                     AND follow_up_date IS NOT NULL
+                     AND follow_up_date BETWEEN ? AND ?
+                     AND status NOT IN ('Offer', 'Rejected')
+                   ORDER BY follow_up_date ASC""",
+                (user_id, today, until),
+            ).fetchall()
+        return [self._to_entity(r) for r in rows]
 
 
     @staticmethod

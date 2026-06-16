@@ -42,6 +42,7 @@ class MainShell(QWidget):
         self.btn_dashboard = QPushButton("📊  Dashboard")
         self.btn_logout = QPushButton("🚪  Logout")
         self.btn_backup = QPushButton("💾  Backup")
+        self.btn_reminders = QPushButton("⏰  Reminders")
         self.btn_restore = QPushButton("♻️  Restore")
 
 
@@ -55,6 +56,7 @@ class MainShell(QWidget):
         sidebar.addWidget(self.btn_jobs)
         sidebar.addWidget(self.btn_dashboard)
         sidebar.addWidget(self.btn_backup)
+        sidebar.addWidget(self.btn_reminders)
         sidebar.addWidget(self.btn_restore)
 
         sidebar.addStretch()                   # push logout to the bottom
@@ -88,6 +90,7 @@ class MainShell(QWidget):
         self.btn_jobs.clicked.connect(lambda: self._select(1, self.btn_jobs))
         self.btn_dashboard.clicked.connect(lambda: self._select(2, self.btn_dashboard))
         self.btn_backup.clicked.connect(self._on_backup)
+        self.btn_reminders.clicked.connect(self._on_reminders)
         self.btn_restore.clicked.connect(self._on_restore)
 
         self.btn_logout.clicked.connect(self.logout_requested.emit)
@@ -137,4 +140,15 @@ class MainShell(QWidget):
                 "Restore complete. Please restart the app to see the data.")
         except BackupServiceError as e:
             QMessageBox.warning(self, "Restore failed", str(e))
+        
+    def _on_reminders(self) -> None:
+        from PyQt6.QtWidgets import QMessageBox
+        from app_tracker.services.reminder_service import ReminderService
+        from app_tracker.presentation.views.reminder_dialog import ReminderDialog
+        reminders = ReminderService().upcoming(self.session.current_user.id, days_ahead=7)
+        if reminders:
+            ReminderDialog(self, reminders).exec()
+        else:
+            QMessageBox.information(self, "Reminders", "Nothing due in the next 7 days. 🎉")
+
 
