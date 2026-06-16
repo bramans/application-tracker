@@ -1,17 +1,16 @@
 # src/app_tracker/main.py
 """Application entry point."""
 import sys
-from PyQt6.QtWidgets import QApplication, QLabel
+from PyQt6.QtWidgets import QApplication
 from app_tracker.data.database import init_db
+from app_tracker.presentation.views.app_window import AppWindow
 
 
 def main() -> None:
-    init_db()  # make sure the database/tables exist before the UI starts
-
+    init_db()
     app = QApplication(sys.argv)
-    label = QLabel("Application Tracker — Phase 1 complete ✅")
-    label.resize(360, 120)
-    label.show()
+    window = AppWindow()
+    window.show()
     sys.exit(app.exec())
 
 
