@@ -1,0 +1,82 @@
+# src/app_tracker/data/repositories/master_repository.py
+"""All SQL for the `master_applications` table."""
+from typing import List, Optional
+from app_tracker.data.database import get_connection
+from app_tracker.domain.master_application import MasterApplication
+
+
+class MasterRepository:
+
+    def create(self, app: MasterApplication) -> MasterApplication:
+        with get_connection() as conn:
+            cursor = conn.execute(
+                """INSERT INTO master_applications
+                   (user_id, master_name, faculty_name, university_name,
+                    application_type, submission_date, deadline, status,
+                    portal_url, portal_username, portal_password_enc,
+                    notes, comments)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (app.user_id, app.master_name, app.faculty_name,
+                 app.university_name, app.application_type, app.submission_date,
+                 app.deadline, app.status, app.portal_url, app.portal_username,
+                 app.portal_password_enc, app.notes, app.comments),
+            )
+            app.id = cursor.lastrowid
+        return app
+
+    def get_by_id(self, app_id: int) -> Optional[MasterApplication]:
+        with get_connection() as conn:
+            row = conn.execute(
+                "SELECT * FROM master_applications WHERE id = ?", (app_id,)
+            ).fetchone()
+        return self._to_entity(row) if row else None
+
+    def list_by_user(self, user_id: int) -> List[MasterApplication]:
+        with get_connection() as conn:
+            rows = conn.execute(
+                """SELECT * FROM master_applications
+                   WHERE user_id = ? ORDER BY created_at DESC""",
+                (user_id,),
+            ).fetchall()
+        return [self._to_entity(r) for r in rows]
+
+    def update(self, app: MasterApplication) -> None:
+        with get_connection() as conn:
+            conn.execute(
+                """UPDATE master_applications SET
+                   master_name=?, faculty_name=?, university_name=?,
+                   application_type=?, submission_date=?, deadline=?, status=?,
+                   portal_url=?, portal_username=?, portal_password_enc=?,
+                   notes=?, comments=?
+                   WHERE id=?""",
+                (app.master_name, app.faculty_name, app.university_name,
+                 app.application_type, app.submission_date, app.deadline,
+                 app.status, app.portal_url, app.portal_username,
+                 app.portal_password_enc, app.notes, app.comments, app.id),
+            )
+
+    def delete(self, app_id: int) -> None:
+        with get_connection() as conn:
+            conn.execute(
+                "DELETE FROM master_applications WHERE id = ?", (app_id,)
+            )
+
+    @staticmethod
+    def _to_entity(row) -> MasterApplication:
+        return MasterApplication(
+            id=row["id"],
+            user_id=row["user_id"],
+            master_name=row["master_name"],
+            faculty_name=row["faculty_name"],
+            university_name=row["university_name"],
+            application_type=row["application_type"],
+            submission_date=row["submission_date"],
+            deadline=row["deadline"],
+            status=row["status"],
+            portal_url=row["portal_url"],
+            portal_username=row["portal_username"],
+            portal_password_enc=row["portal_password_enc"],
+            notes=row["notes"],
+            comments=row["comments"],
+            created_at=row["created_at"],
+        )
