@@ -60,6 +60,17 @@ class RegisterView(QWidget):
         self.vm.register_succeeded.connect(self._on_success)
         self.vm.register_failed.connect(self._on_failed)
 
+    def reset(self) -> None:
+        """Clear all fields and messages."""
+        self.username_input.clear()
+        self.email_input.clear()
+        self.password_input.clear()
+        self.confirm_input.clear()
+        self.message_label.clear()
+        
+        self.username_input.setFocus()
+
+
     def _on_register_clicked(self) -> None:
         self.message_label.setStyleSheet("color: #c0392b;")
         self.message_label.setText("")

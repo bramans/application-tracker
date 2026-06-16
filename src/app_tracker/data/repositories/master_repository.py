@@ -39,6 +39,37 @@ class MasterRepository:
                 (user_id,),
             ).fetchall()
         return [self._to_entity(r) for r in rows]
+    
+
+
+    def search(self, user_id: int, *, university: str | None = None,
+               faculty: str | None = None, master_name: str | None = None,
+               status: str | None = None) -> list:
+        """
+        Filter a user's master applications. Each filter is optional;
+        only the ones provided are applied. Uses LIKE for partial matches.
+        """
+        query = "SELECT * FROM master_applications WHERE user_id = ?"
+        params: list = [user_id]
+
+        if university:
+            query += " AND university_name LIKE ?"
+            params.append(f"%{university}%")
+        if faculty:
+            query += " AND faculty_name LIKE ?"
+            params.append(f"%{faculty}%")
+        if master_name:
+            query += " AND master_name LIKE ?"
+            params.append(f"%{master_name}%")
+        if status:
+            query += " AND status = ?"
+            params.append(status)
+
+        query += " ORDER BY created_at DESC"
+        with get_connection() as conn:
+            rows = conn.execute(query, params).fetchall()
+        return [self._to_entity(r) for r in rows]
+
 
     def update(self, app: MasterApplication) -> None:
         with get_connection() as conn:

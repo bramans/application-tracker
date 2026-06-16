@@ -57,6 +57,14 @@ class LoginView(QWidget):
         self.vm.login_succeeded.connect(self._on_login_success)
         self.vm.login_failed.connect(self._on_login_failed)
 
+    def reset(self) -> None:
+        """Clear all fields and messages. Call every time we show this screen."""
+        self.username_input.clear()
+        self.password_input.clear()
+        self.error_label.clear()
+        self.error_label.setStyleSheet("color: #c0392b;")  # default red
+        self.username_input.setFocus()
+
     def _on_login_clicked(self) -> None:
         self.error_label.setText("")
         self.vm.login(self.username_input.text(), self.password_input.text())
@@ -65,4 +73,6 @@ class LoginView(QWidget):
         self.logged_in.emit(user)
 
     def _on_login_failed(self, message: str) -> None:
+        self.error_label.setStyleSheet("color: #c0392b;")  # ensure red
         self.error_label.setText(message)
+
