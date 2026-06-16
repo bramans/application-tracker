@@ -41,6 +41,9 @@ class MainShell(QWidget):
         self.btn_jobs = QPushButton("💼  Jobs")
         self.btn_dashboard = QPushButton("📊  Dashboard")
         self.btn_logout = QPushButton("🚪  Logout")
+        self.btn_backup = QPushButton("💾  Backup")
+        self.btn_restore = QPushButton("♻️  Restore")
+
 
         for b in (self.btn_masters, self.btn_jobs, self.btn_dashboard):
             b.setCheckable(True)               # acts like a tab
@@ -51,6 +54,9 @@ class MainShell(QWidget):
         sidebar.addWidget(self.btn_masters)
         sidebar.addWidget(self.btn_jobs)
         sidebar.addWidget(self.btn_dashboard)
+        sidebar.addWidget(self.btn_backup)
+        sidebar.addWidget(self.btn_restore)
+
         sidebar.addStretch()                   # push logout to the bottom
         sidebar.addWidget(self.btn_logout)
 
@@ -81,6 +87,9 @@ class MainShell(QWidget):
         self.btn_masters.clicked.connect(lambda: self._select(0, self.btn_masters))
         self.btn_jobs.clicked.connect(lambda: self._select(1, self.btn_jobs))
         self.btn_dashboard.clicked.connect(lambda: self._select(2, self.btn_dashboard))
+        self.btn_backup.clicked.connect(self._on_backup)
+        self.btn_restore.clicked.connect(self._on_restore)
+
         self.btn_logout.clicked.connect(self.logout_requested.emit)
 
         self._select(0, self.btn_masters)   # start on Master's
@@ -91,3 +100,41 @@ class MainShell(QWidget):
             b.setChecked(b is clicked_btn)
         if index == 2:                       # dashboard tab
             self.dashboard_view.refresh()    # always show fresh numbers
+
+    def _on_backup(self) -> None:
+        from PyQt6.QtWidgets import QFileDialog, QMessageBox
+        from app_tracker.services.backup_service import BackupService, BackupServiceError
+        svc = BackupService()
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save backup", svc.suggested_filename(),
+            "Database (*.db)")
+        if not path:
+            return
+        try:
+            svc.backup(path)
+            QMessageBox.information(self, "Backup", f"Backup saved to:\n{path}")
+        except BackupServiceError as e:
+            QMessageBox.warning(self, "Backup failed", str(e))
+
+    def _on_restore(self) -> None:
+        from PyQt6.QtWidgets import QFileDialog, QMessageBox
+        from app_tracker.services.backup_service import BackupService, BackupServiceError
+        confirm = QMessageBox.warning(
+            self, "Restore",
+            "Restoring will REPLACE your current data with the backup.\n"
+            "A safety copy of current data will be kept.\nContinue?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if confirm != QMessageBox.StandardButton.Yes:
+            return
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Choose backup", "", "Database (*.db)")
+        if not path:
+            return
+        try:
+            BackupService().restore(path)
+            QMessageBox.information(
+                self, "Restore",
+                "Restore complete. Please restart the app to see the data.")
+        except BackupServiceError as e:
+            QMessageBox.warning(self, "Restore failed", str(e))
+

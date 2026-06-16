@@ -50,3 +50,20 @@ class MasterViewModel(QObject):
         self.service.delete(app_id)
         self.operation_succeeded.emit("Deleted.")
         self.load()
+
+
+    def export_rows(self) -> tuple[list[str], list[dict]]:
+        headers = ["Master", "Faculty", "University", "Type",
+                   "Submission", "Deadline", "Status"]
+        rows = []
+        for a in self.service.list_for_user(self._user_id):
+            rows.append({
+                "Master": a.master_name or "",
+                "Faculty": a.faculty_name or "",
+                "University": a.university_name or "",
+                "Type": a.application_type or "",
+                "Submission": a.submission_date or "",
+                "Deadline": a.deadline or "",
+                "Status": a.status or "",
+            })
+        return headers, rows

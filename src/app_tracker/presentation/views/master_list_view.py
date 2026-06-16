@@ -51,6 +51,10 @@ class MasterListView(QWidget):
         actions = QHBoxLayout()
         self.add_btn = QPushButton("Add")
         self.edit_btn = QPushButton("Edit")
+        self.docs_btn = QPushButton("Documents")
+        actions.addWidget(self.docs_btn)
+        self.export_btn = QPushButton("Export")
+        actions.addWidget(self.export_btn)
         self.delete_btn = QPushButton("Delete")
         actions.addWidget(self.add_btn)
         actions.addWidget(self.edit_btn)
@@ -77,6 +81,8 @@ class MasterListView(QWidget):
         self.clear_btn.clicked.connect(self._on_clear)
         self.add_btn.clicked.connect(self._on_add)
         self.edit_btn.clicked.connect(self._on_edit)
+        self.docs_btn.clicked.connect(self._on_documents)
+        self.export_btn.clicked.connect(self._on_export)
         self.delete_btn.clicked.connect(self._on_delete)
         self.table.doubleClicked.connect(self._on_edit)
 
@@ -123,6 +129,24 @@ class MasterListView(QWidget):
         if dlg.exec():
             updated, pwd = dlg.get_data()
             self.vm.save(updated, pwd, is_new=False)
+
+
+    def _on_documents(self) -> None:
+        app = self._selected_app()
+        if not app:
+            QMessageBox.information(self, "Documents", "Select a row first.")
+            return
+        from app_tracker.presentation.views.documents_dialog import DocumentsDialog
+        dlg = DocumentsDialog(
+            self, "master", app.id,
+            ["application_pdf", "additional_document"])
+        dlg.exec()
+
+    def _on_export(self) -> None:
+        from app_tracker.presentation.views.export_helper import export_with_dialog
+        headers, rows = self.vm.export_rows()
+        export_with_dialog(self, "Master Applications", headers, rows)
+
 
     def _on_delete(self) -> None:
         app = self._selected_app()

@@ -47,3 +47,20 @@ class JobViewModel(QObject):
         self.service.delete(job_id)
         self.operation_succeeded.emit("Deleted.")
         self.load()
+
+    def export_rows(self) -> tuple[list[str], list[dict]]:
+        headers = ["Company", "Job Title", "Location", "Status",
+                   "Applied", "Follow-up", "Job Link"]
+        rows = []
+        for j in self.service.list_for_user(self._user_id):
+            rows.append({
+                "Company": j.company_name or "",
+                "Job Title": j.job_title or "",
+                "Location": j.location or "",
+                "Status": j.status or "",
+                "Applied": j.application_date or "",
+                "Follow-up": j.follow_up_date or "",
+                "Job Link": j.job_link or "",
+            })
+        return headers, rows
+

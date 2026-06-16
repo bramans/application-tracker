@@ -47,6 +47,10 @@ class JobListView(QWidget):
         actions = QHBoxLayout()
         self.add_btn = QPushButton("Add")
         self.edit_btn = QPushButton("Edit")
+        self.docs_btn = QPushButton("Documents")
+        actions.addWidget(self.docs_btn)
+        self.export_btn = QPushButton("Export")
+        actions.addWidget(self.export_btn)
         self.delete_btn = QPushButton("Delete")
         for b in (self.add_btn, self.edit_btn, self.delete_btn):
             actions.addWidget(b)
@@ -72,6 +76,8 @@ class JobListView(QWidget):
         self.clear_btn.clicked.connect(self._on_clear)
         self.add_btn.clicked.connect(self._on_add)
         self.edit_btn.clicked.connect(self._on_edit)
+        self.docs_btn.clicked.connect(self._on_documents)
+        self.export_btn.clicked.connect(self._on_export)
         self.delete_btn.clicked.connect(self._on_delete)
         self.table.doubleClicked.connect(self._on_edit)
 
@@ -115,6 +121,23 @@ class JobListView(QWidget):
         dlg = JobFormDialog(self, existing=job)
         if dlg.exec():
             self.vm.save(dlg.get_data(), is_new=False)
+
+    def _on_documents(self) -> None:
+        job = self._selected()
+        if not job:
+            QMessageBox.information(self, "Documents", "Select a row first.")
+            return
+        from app_tracker.presentation.views.documents_dialog import DocumentsDialog
+        dlg = DocumentsDialog(
+            self, "job", job.id,
+            ["cv", "cover_letter", "other"])
+        dlg.exec()
+
+    def _on_export(self) -> None:
+        from app_tracker.presentation.views.export_helper import export_with_dialog
+        headers, rows = self.vm.export_rows()
+        export_with_dialog(self, "Job Applications", headers, rows)
+
 
     def _on_delete(self) -> None:
         job = self._selected()
