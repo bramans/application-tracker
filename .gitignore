@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# App data / secrets — NEVER commit these
+*.db
+*.sqlite3
+*.key
+/data/
+
+# Build artifacts
+build/
+dist/
+*.spec
+
+# Editor
+.vscode/
+.idea/
